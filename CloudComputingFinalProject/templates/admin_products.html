@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Service Products</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+    </a>
+
+    <div class="desktop-left">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+                <span>{{ session.get("name") }}</span>
+                <span class="dropdown-arrow">▾</span>
+            </div>
+
+            <div class="dropdown-menu">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mobile-left">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Browse ▾</button>
+
+            <div class="mobile-dropdown">
+                <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mobile-right">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Account ▾</button>
+
+            <div class="mobile-dropdown mobile-dropdown-right">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box admin-products-box">
+
+        <div class="admin-manage-header">
+            <h2>Service Products</h2>
+            <p>Add or remove packages and products available under each service.</p>
+        </div>
+
+
+        {% if message %}
+            <div class="admin-message">{{ message }}</div>
+        {% endif %}
+
+
+        <!-- ADD PRODUCT -->
+
+        <form method="POST" action="{{ url_for('admin_products') }}" class="product-add-form">
+
+            <div class="admin-product-field">
+
+                <label>Service</label>
+
+                <select name="service_id" required>
+                    <option value="">Select Service</option>
+
+                    {% for service in services %}
+                        <option value="{{ service.service_id }}">{{ service.service_name }}</option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+
+            <div class="admin-product-field">
+
+                <label>Product / Package Name</label>
+
+                <input type="text" name="product_name" placeholder="e.g. Basic Maintenance" maxlength="100" required>
+
+            </div>
+
+
+            <div class="admin-product-field">
+
+                <label>Description</label>
+
+                <input type="text" name="description" placeholder="e.g. Engine oil and oil filter replacement" maxlength="255">
+
+            </div>
+
+
+            <div class="admin-product-field">
+
+                <label>Price (RM)</label>
+
+                <input type="number" name="price" placeholder="e.g. 200.00" min="0" step="0.01" required>
+
+            </div>
+
+
+            <div class="admin-product-actions">
+
+                <button type="submit" name="action" value="add" class="admin-add-btn">
+                    ADD PRODUCT
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- PRODUCT LIST -->
+
+        <form method="POST" action="{{ url_for('admin_products') }}">
+
+            <div class="admin-list-header product-list-header">
+                <span>Select</span>
+                <span>Service</span>
+                <span>Product</span>
+                <span>Price</span>
+                <span>Status</span>
+            </div>
+
+
+            <div class="admin-list">
+
+                {% if products %}
+
+                    {% for product in products %}
+
+                        <label class="admin-list-row product-list-row">
+
+                            <input type="checkbox" name="selected_ids" value="{{ product.product_id }}">
+
+                            <span>{{ product.service_name }}</span>
+
+                            <span>
+                                <strong>{{ product.product_name }}</strong>
+                                <small>{{ product.description }}</small>
+                            </span>
+
+                            <span>RM {{ "%.2f"|format(product.price) }}</span>
+
+                            {% if product.is_active %}
+                                <span class="status-active">Active</span>
+                            {% else %}
+                                <span class="status-inactive">Inactive</span>
+                            {% endif %}
+
+                        </label>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="admin-empty">
+                        No service products have been added yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if products %}
+
+                <div class="admin-list-actions">
+
+                    <button type="submit" name="action" value="delete" class="admin-delete-btn">
+                        DELETE SELECTED
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Haruna - Engine Displacements</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+<body>
+
+
+<!-- ADMIN NAVBAR -->
+
+<nav class="navbar">
+
+    <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="logo"
+    >
+
+        <img
+            src="{{ url_for('static', filename='images/logo1.png') }}"
+            alt="Haruna Logo"
+        >
+
+    </a>
+
+
+    <div class="desktop-left">
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+
+                <span>
+                    {{ session.get("name") }}
+                </span>
+
+                <span class="dropdown-arrow">
+                    ▾
+                </span>
+
+            </div>
+
+
+            <div class="dropdown-menu">
+
+                <a href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MOBILE LEFT -->
+
+    <div class="mobile-left">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">
+                Browse ▾
+            </button>
+
+            <div class="mobile-dropdown">
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    Admin Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MOBILE RIGHT -->
+
+    <div class="mobile-right">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">
+                Account ▾
+            </button>
+
+            <div class="mobile-dropdown mobile-dropdown-right">
+
+                <a href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- ENGINE DISPLACEMENT MANAGEMENT -->
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box">
+
+
+        <!-- HEADER -->
+
+        <div class="admin-manage-header">
+
+            <h2>Engine Displacements</h2>
+
+            <p>
+                Add or remove engine displacement options
+                available to customers.
+            </p>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        {% if message %}
+
+            <div class="admin-message">
+                {{ message }}
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- ADD DISPLACEMENT -->
+
+        <form
+            method="POST"
+            action="{{ url_for('admin_displacements') }}"
+            class="admin-add-form"
+        >
+
+            <input
+                type="text"
+                name="displacement_cc"
+                placeholder="e.g. 2.0L"
+                maxlength="10"
+                required
+            >
+
+            <button
+                type="submit"
+                name="action"
+                value="add"
+                class="admin-add-btn"
+            >
+                ADD DISPLACEMENT
+            </button>
+
+        </form>
+
+
+
+        <!-- DISPLACEMENT LIST -->
+
+        <form
+            method="POST"
+            action="{{ url_for('admin_displacements') }}"
+        >
+
+            <div class="admin-list-header">
+
+                <span>Select</span>
+
+                <span>Engine Displacement</span>
+
+            </div>
+
+
+            <div class="admin-list">
+
+                {% if displacements %}
+
+                    {% for displacement in displacements %}
+
+                        <label class="admin-list-row">
+
+                            <input
+                                type="checkbox"
+                                name="selected_ids"
+                                value="{{ displacement.displacement_id }}"
+                            >
+
+                            <span>
+                                {{ displacement.displacement_cc }} 
+                            </span>
+
+                        </label>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="admin-empty">
+
+                        No engine displacements have been added yet.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if displacements %}
+
+                <div class="admin-list-actions">
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="delete"
+                        class="admin-delete-btn"
+                    >
+                        DELETE SELECTED
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haruna - Book Service</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+ <nav class="navbar">
+
+        <a href="{{ url_for('home') }}" class="logo">
+            <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+        </a>
+
+        <div class="desktop-left">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('home') }}#services">Services</a>
+            <a href="{{ url_for('book_service') }}">Book Service</a>
+            <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+        </div>
+
+        <div class="mobile-left">
+            <div class="mobile-menu">
+
+                <button class="mobile-menu-btn">Browse ▾</button>
+
+                <div class="mobile-dropdown">
+                    <a href="#">Home</a>
+                    <a href="{{ url_for('home') }}#services">Services</a>
+                    <a href="{{ url_for('book_service') }}">Book Service</a>
+                    <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="desktop-right">
+
+            {% if session.get("user_id") %}
+                <div class="notification-menu">
+
+                    <div class="notification-icon-container">
+
+                        <img
+                            src="{{ url_for('static', filename='images/notification.png') }}"
+                            class="notification-icon"
+                            alt="Notifications"
+                        >
+
+                        {% if unread_count > 0 %}
+                            <span class="notification-count">
+                                {{ unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="notification-dropdown">
+
+                        <div class="notification-dropdown-title">
+                            Notifications
+                        </div>
+
+                        {% if notifications %}
+
+                            {% for notification in notifications %}
+
+                                <a
+                                    href="{{ url_for('read_notification', notification_id=notification.notification_id) }}"
+                                    class="notification-row {% if not notification.is_read %}notification-unread{% endif %}"
+                                >
+
+                                    <span>
+                                        {{ notification.message }}
+                                    </span>
+
+                                    <small>
+                                        {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    </small>
+
+                                </a>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="notification-empty">
+                                No notifications
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                <div class="user-menu">
+
+                    <div class="user-profile">
+                        <span>{{ session.get("name") }}</span>
+                        <span class="dropdown-arrow">▾</span>
+                    </div>
+
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('settings') }}">Settings</a>
+                        <a href="{{ url_for('logout') }}">Logout</a>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="login-register">
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <span class="nav-or">OR</span>
+                    <a href="{{ url_for('register') }}">Register</a>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="mobile-right">
+
+            {% if session.get("user_id") %}
+
+                <div class="notification-menu">
+
+                    <div class="notification-icon-container">
+
+                        <img src="{{ url_for('static', filename='images/notification.png') }}"
+                            class="notification-icon"
+                            alt="Notifications">
+
+                        {% if unread_count > 0 %}
+                            <span class="notification-count">
+                                {{ unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="notification-dropdown mobile-notification-dropdown">
+
+                        <div class="notification-dropdown-title">
+                            Notifications
+                        </div>
+
+                        {% if notifications %}
+
+                            {% for notification in notifications %}
+
+                                <a href="{{ url_for('read_notification', notification_id=notification.notification_id) }}"
+                                class="notification-row {% if not notification.is_read %}notification-unread{% endif %}">
+
+                                    <span>
+                                        {{ notification.message }}
+                                    </span>
+
+                                    <small>
+                                        {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    </small>
+
+                                </a>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="notification-empty">
+                                No notifications
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="mobile-menu">
+
+                <button class="mobile-menu-btn">
+                    Account ▾
+                </button>
+
+                <div class="mobile-dropdown mobile-dropdown-right">
+
+                    {% if session.get("user_id") %}
+
+                        <a href="{{ url_for('settings') }}">Settings</a>
+                        <a href="{{ url_for('logout') }}">Logout</a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('login') }}">Login</a>
+                        <a href="{{ url_for('register') }}">Register</a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+<!-- BOOK SERVICE -->
+
+<main class="booking-page">
+
+    <div class="booking-container">
+
+        <div class="booking-title">
+            <h1>Book Your Service</h1>
+            <p>Select your vehicle, required services and preferred appointment time.</p>
+        </div>
+
+
+        <form method="POST" action="{{ url_for('book_service') }}" id="bookingForm">
+
+
+            <!-- STEP 1: CAR -->
+
+            <section class="booking-section">
+
+                <div class="booking-step">
+                    <span>01</span>
+
+                    <div>
+                        <h2>Select Your Car</h2>
+                        <p>Choose the vehicle you would like to service.</p>
+                    </div>
+                </div>
+
+                <select id="carSelect" name="car_id" class="booking-select" required>
+
+                    <option value="">Select your car</option>
+
+                    {% for car in cars %}
+                        <option value="{{ car.car_id }}">
+                            {{ car.brand_name }} {{ car.car_name }} - {{ car.number_plate }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </section>
+
+
+            <!-- STEP 2: SERVICES -->
+
+            <section class="booking-section">
+
+                <div class="booking-step">
+                    <span>02</span>
+
+                    <div>
+                        <h2>Select Services</h2>
+                        <p>You may select more than one service.</p>
+                    </div>
+                </div>
+
+
+                <div class="booking-services">
+
+                    {% for service in services %}
+
+                        <label class="booking-service-card">
+
+                            <input type="checkbox" class="service-checkbox"
+                                   name="services"
+                                   value="{{ service.service_id }}"
+                                   data-service="{{ service.service_code }}">
+
+                            <div class="booking-service-info">
+
+                                <h3>{{ service.service_name }}</h3>
+
+                                <p>{{ service.description }}</p>
+
+                                
+
+                            </div>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- STEP 3: PACKAGES / PRODUCTS -->
+
+            <section class="booking-section" id="packageSection">
+
+                <div class="booking-step">
+                    <span>03</span>
+
+                    <div>
+                        <h2>Service Options</h2>
+                        <p>Select the package or product required for each chosen service.</p>
+                    </div>
+                </div>
+
+
+                <div id="packageContainer">
+
+                    {% for service in services %}
+
+                        <div class="service-options"
+                             id="options-{{ service.service_id }}"
+                             data-service-id="{{ service.service_id }}"
+                             style="display: none;">
+
+                            <h3>{{ service.service_name }}</h3>
+
+
+                            {% for product in service.products %}
+
+                                <label class="product-option">
+
+                                    <input type="radio"
+                                        name="product_{{ service.service_id }}"
+                                        value="{{ product.product_id }}"
+                                        class="product-radio"
+                                        data-price="{{ product.price }}">
+
+                                    <div>
+
+                                        <strong>{{ product.product_name }}</strong>
+
+                                        <p>{{ product.description }}</p>
+
+                                        <span class="product-price">
+                                            RM {{ "%.2f"|format(product.price) }}
+                                        </span>
+
+                                    </div>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+             
+            </section>
+
+
+            <!-- STEP 4: CALENDAR -->
+
+            <section class="booking-section">
+
+                <div class="booking-step">
+                    <span>04</span>
+
+                    <div>
+                        <h2>Select Appointment Date</h2>
+                        <p>Appointments can be booked within the next 31 days.</p>
+                    </div>
+                </div>
+
+
+                <div class="calendar-legend">
+
+                    <div>
+                        <span class="legend-dot available-dot"></span>
+                        Available
+                    </div>
+
+                    <div>
+                        <span class="legend-dot unavailable-dot"></span>
+                        Unavailable
+                    </div>
+
+                </div>
+
+
+                <div class="booking-calendar">
+
+                    {% for day in calendar_days %}
+
+                        {% if day.available %}
+
+                            <label class="calendar-day available">
+
+                                <input type="radio"
+                                       name="appointment_date"
+                                       value="{{ day.date }}"
+                                       class="date-radio">
+
+                                <span class="day-name">{{ day.day_name }}</span>
+                                <strong>{{ day.day }}</strong>
+                                <span>{{ day.month }}</span>
+
+                            </label>
+
+                        {% else %}
+
+                            <div class="calendar-day unavailable">
+
+                                <span class="day-name">{{ day.day_name }}</span>
+                                <strong>{{ day.day }}</strong>
+                                <span>{{ day.month }}</span>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            
+
+
+            <!-- BOOKING SUMMARY -->
+
+            <section class="booking-summary">
+
+                <div class="summary-left">
+
+                    <span>Estimated Total</span>
+
+                    <p>
+                        Final pricing may vary if additional work is required after inspection.
+                    </p>
+
+                </div>
+
+
+                <div class="summary-right">
+
+                    <div class="estimated-price">
+                        RM <span id="totalPrice">0.00</span>
+                    </div>
+
+                    <button type="submit" class="booking-submit">
+                        BOOK APPOINTMENT
+                    </button>
+
+                </div>
+
+            </section>
+
+        </form>
+
+    </div>
+
+</main>
+
+
+
+
+<script src="{{ url_for('static', filename='booking.js') }}"></script>
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-left">
+
+            <img src="{{ url_for('static', filename='images/logo1.png') }}"
+                 alt="Haruna Logo"
+                 class="footer-logo">
+
+            <p>
+                Reliable automotive services made simple.
+                Book and manage your vehicle appointments with ease.
+            </p>
+
+        </div>
+
+
+        <div class="footer-links">
+
+            <div class="footer-column">
+
+                <h4>Quick Links</h4>
+
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('home') }}#services">Services</a>
+                <a href="{{ url_for('book_service') }}">Book Service</a>
+                <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>Account</h4>
+
+                {% if session.get("user_id") %}
+
+                    <a href="{{ url_for('settings') }}">Settings</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Haruna. All Rights Reserved.</p>
+    </div>
+
+</footer>
+</body>
+
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Manage Car Types</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+    </a>
+
+    <div class="desktop-left">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+                <span>{{ session.get("name") }}</span>
+                <span class="dropdown-arrow">▾</span>
+            </div>
+
+            <div class="dropdown-menu">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="mobile-left">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Browse ▾</button>
+
+            <div class="mobile-dropdown">
+                <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="mobile-right">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Account ▾</button>
+
+            <div class="mobile-dropdown mobile-dropdown-right">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box">
+
+        <div class="admin-manage-header">
+            <h2>Car Types</h2>
+            <p>Add or remove car types available to customers.</p>
+        </div>
+
+
+        {% if message %}
+            <div class="admin-message">{{ message }}</div>
+        {% endif %}
+
+
+        <form method="POST" action="{{ url_for('admin_types') }}" class="admin-add-form">
+
+            <input type="text" name="type_name" placeholder="Enter car type" maxlength="100" required>
+
+            <button type="submit" name="action" value="add" class="admin-add-btn">
+                ADD CAR TYPE
+            </button>
+
+        </form>
+
+
+        <form method="POST" action="{{ url_for('admin_types') }}">
+
+            <div class="admin-list-header">
+                <span>Select</span>
+                <span>Car Type</span>
+            </div>
+
+            <div class="admin-list">
+
+                {% if car_types %}
+
+                    {% for type in car_types %}
+
+                        <label class="admin-list-row">
+
+                            <input type="checkbox" name="selected_ids" value="{{ type.type_id }}">
+
+                            <span>{{ type.type_name }}</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="admin-empty">
+                        No car types have been added yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if car_types %}
+
+                <div class="admin-list-actions">
+
+                    <button type="submit" name="action" value="delete" class="admin-delete-btn">
+                        DELETE SELECTED
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

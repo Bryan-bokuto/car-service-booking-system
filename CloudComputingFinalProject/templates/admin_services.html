@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Manage Services</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+    </a>
+
+    <div class="desktop-left">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+                <span>{{ session.get("name") }}</span>
+                <span class="dropdown-arrow">▾</span>
+            </div>
+
+            <div class="dropdown-menu">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mobile-left">
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Browse ▾</button>
+
+            <div class="mobile-dropdown">
+                <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mobile-right">
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">Account ▾</button>
+
+            <div class="mobile-dropdown mobile-dropdown-right">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+    </div>
+
+</nav>
+
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box">
+
+        <div class="admin-manage-header">
+            <h2>Services</h2>
+            <p>Add or remove services available to customers.</p>
+        </div>
+
+
+        {% if message %}
+            <div class="admin-message">{{ message }}</div>
+        {% endif %}
+
+
+        <form method="POST" action="{{ url_for('admin_services') }}" class="admin-add-form service-add-form">
+
+            <input type="text" name="service_name" placeholder="Enter service name" maxlength="100" required>
+
+            <input type="text" name="description" placeholder="Enter description" maxlength="255">
+
+            <button type="submit" name="action" value="add" class="admin-add-btn">
+                ADD SERVICE
+            </button>
+
+        </form>
+
+
+        <form method="POST" action="{{ url_for('admin_services') }}">
+
+            <div class="admin-list-header services-list-header">
+                <span>Select</span>
+                <span>Service Name</span>
+                <span>Description</span>
+                <span>Status</span>
+            </div>
+
+
+            <div class="admin-list">
+
+                {% if services %}
+
+                    {% for service in services %}
+
+                        <label class="admin-list-row services-list-row">
+
+                            <input type="checkbox" name="selected_ids" value="{{ service.service_id }}">
+
+                            <span>{{ service.service_name }}</span>
+
+                            <span>{{ service.description }}</span>
+
+                            {% if service.is_active %}
+                                <span class="status-active">Active</span>
+                            {% else %}
+                                <span class="status-inactive">Inactive</span>
+                            {% endif %}
+
+                        </label>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="admin-empty">
+                        No services have been added yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if services %}
+
+                <div class="admin-list-actions">
+
+                    <button type="submit" name="action" value="delete" class="admin-delete-btn">
+                        DELETE SELECTED
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

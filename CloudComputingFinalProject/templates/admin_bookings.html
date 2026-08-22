@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Manage Bookings</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+    </a>
+
+    <div class="desktop-left">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+                <span>{{ session.get("name") }}</span>
+                <span class="dropdown-arrow">▾</span>
+            </div>
+
+            <div class="dropdown-menu">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box admin-bookings-box">
+
+        <div class="admin-manage-header">
+            <h2>Bookings</h2>
+            <p>View customer appointments and update their booking status.</p>
+        </div>
+
+        <div class="booking-filters">
+
+            <a href="{{ url_for('admin_bookings', filter='received') }}"
+            class="{% if booking_filter == 'received' %}active{% endif %}">
+                Received
+            </a>
+
+            <a href="{{ url_for('admin_bookings', filter='completed') }}"
+            class="{% if booking_filter == 'completed' %}active{% endif %}">
+                Completed
+            </a>
+
+            <a href="{{ url_for('admin_bookings', filter='cancelled') }}"
+            class="{% if booking_filter == 'cancelled' %}active{% endif %}">
+                Cancelled
+            </a>
+
+        </div>
+
+
+        {% if message %}
+            <div class="admin-message">{{ message }}</div>
+        {% endif %}
+
+
+        {% if bookings %}
+
+            {% for booking in bookings %}
+
+                <div class="admin-booking-card">
+
+                    <div class="admin-booking-top">
+
+                        <div>
+                            <h3>{{ booking.customer_name }}</h3>
+                            <p>{{ booking.email }}</p>
+                        </div>
+
+                        <div class="booking-status-info">
+
+                            <span class="booking-status status-{{ booking.status|lower }}">
+                                {{ booking.status }}
+                            </span>
+
+                            {% if booking.status_updated_at %}
+                                <small>
+                                    Updated:
+                                    {{ booking.status_updated_at.strftime('%d %B %Y, %I:%M %p') }}
+                                </small>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="admin-booking-info">
+
+                        <div>
+                            <span>Vehicle</span>
+                            <strong>{{ booking.brand_name }} {{ booking.car_name }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Number Plate</span>
+                            <strong>{{ booking.number_plate }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Appointment Date</span>
+                            <strong>{{ booking.appointment_date.strftime('%d %B %Y') }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Total</span>
+                            <strong>RM {{ "%.2f"|format(booking.total_price) }}</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="admin-booking-services">
+
+                        <h4>Services</h4>
+
+                        {% for item in booking["items"] %}
+
+                            <div class="admin-booking-service-row">
+
+                                <div>
+                                    <strong>{{ item.service_name }}</strong>
+                                    <span>{{ item.product_name }}</span>
+                                </div>
+
+                                <strong>RM {{ "%.2f"|format(item.price) }}</strong>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <form method="POST" action="{{ url_for('admin_bookings') }}" class="booking-status-form">
+
+                        <input type="hidden" name="booking_id" value="{{ booking.booking_id }}">
+
+                        <select name="status">
+
+
+                            <option value="Received" {% if booking.status == "Received" %}selected{% endif %}>
+                                Received
+                            </option>
+
+                            <option value="Completed" {% if booking.status == "Completed" %}selected{% endif %}>
+                                Completed
+                            </option>
+
+                            <option value="Cancelled" {% if booking.status == "Cancelled" %}selected{% endif %}>
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                        <button type="submit" class="admin-add-btn">
+                            UPDATE STATUS
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="admin-empty">
+                No bookings found.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+</body>
+
+</html>

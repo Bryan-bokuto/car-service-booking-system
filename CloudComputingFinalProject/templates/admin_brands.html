@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Haruna - Manage Car Brands</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     ADMIN NAVBAR
+========================= -->
+
+<nav class="navbar">
+
+    <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="logo"
+    >
+
+        <img
+            src="{{ url_for('static', filename='images/logo1.png') }}"
+            alt="Haruna Logo"
+        >
+
+    </a>
+
+
+    <div class="desktop-left">
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Admin Dashboard
+        </a>
+
+    </div>
+
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+
+                <span>
+                    {{ session.get("name") }}
+                </span>
+
+                <span class="dropdown-arrow">
+                    ▾
+                </span>
+
+            </div>
+
+
+            <div class="dropdown-menu">
+
+                <a href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MOBILE -->
+
+    <div class="mobile-left">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">
+                Browse ▾
+            </button>
+
+            <div class="mobile-dropdown">
+
+                <a href="{{ url_for('admin_dashboard') }}">
+                    Admin Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="mobile-right">
+
+        <div class="mobile-menu">
+
+            <button class="mobile-menu-btn">
+                Account ▾
+            </button>
+
+            <div class="mobile-dropdown mobile-dropdown-right">
+
+                <a href="{{ url_for('logout') }}">
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- =========================
+     MANAGE CAR BRANDS
+========================= -->
+
+<main class="admin-manage-page">
+
+    <div class="admin-manage-box">
+
+
+        <!-- HEADER -->
+
+        <div class="admin-manage-header">
+
+            <h2>Car Brands</h2>
+
+            <p>
+                Add or remove car brands available to customers.
+            </p>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        {% if message %}
+
+            <div class="admin-message">
+                {{ message }}
+            </div>
+
+        {% endif %}
+
+
+
+        <!-- =========================
+             ADD BRAND
+        ========================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('admin_brands') }}"
+            class="admin-add-form"
+        >
+
+            <input
+                type="text"
+                name="brand_name"
+                placeholder="Enter car brand"
+                maxlength="100"
+                required
+            >
+
+            <button
+                type="submit"
+                name="action"
+                value="add"
+                class="admin-add-btn"
+            >
+                ADD BRAND
+            </button>
+
+        </form>
+
+
+
+        <!-- =========================
+             BRAND LIST
+        ========================= -->
+
+        <form
+            method="POST"
+            action="{{ url_for('admin_brands') }}"
+        >
+
+
+            <div class="admin-list-header">
+
+                <span>Select</span>
+
+                <span>Brand Name</span>
+
+            </div>
+
+
+            <div class="admin-list">
+
+                {% if brands %}
+
+                    {% for brand in brands %}
+
+                        <label class="admin-list-row">
+
+                            <input
+                                type="checkbox"
+                                name="selected_ids"
+                                value="{{ brand.brand_id }}"
+                            >
+
+                            <span>
+                                {{ brand.brand_name }}
+                            </span>
+
+                        </label>
+
+                    {% endfor %}
+
+
+                {% else %}
+
+                    <div class="admin-empty">
+
+                        No car brands have been added yet.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+
+            {% if brands %}
+
+                <div class="admin-list-actions">
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="delete"
+                        class="admin-delete-btn"
+                    >
+                        DELETE SELECTED
+                    </button>
+
+                </div>
+
+            {% endif %}
+
+
+        </form>
+
+
+    </div>
+
+</main>
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-left">
+
+            <img src="{{ url_for('static', filename='images/logo1.png') }}"
+                 alt="Haruna Logo"
+                 class="footer-logo">
+
+            <p>
+                Reliable automotive services made simple.
+                Book and manage your vehicle appointments with ease.
+            </p>
+
+        </div>
+
+
+        <div class="footer-links">
+
+            <div class="footer-column">
+
+                <h4>Quick Links</h4>
+
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('home') }}#services">Services</a>
+                <a href="{{ url_for('book_service') }}">Book Service</a>
+                <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>Account</h4>
+
+                {% if session.get("user_id") %}
+
+                    <a href="{{ url_for('settings') }}">Settings</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Haruna. All Rights Reserved.</p>
+    </div>
+
+</footer>
+</body>
+
+</html>

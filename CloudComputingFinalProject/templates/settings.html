@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Settings</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <nav class="navbar">
+
+        <a href="{{ url_for('home') }}" class="logo">
+            <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+        </a>
+
+        <div class="desktop-left">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('home') }}#services">Services</a>
+            <a href="{{ url_for('book_service') }}">Book Service</a>
+            <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+        </div>
+
+        <div class="mobile-left">
+            <div class="mobile-menu">
+
+                <button class="mobile-menu-btn">Browse ▾</button>
+
+                <div class="mobile-dropdown">
+                    <a href="#">Home</a>
+                    <a href="{{ url_for('home') }}#services">Services</a>
+                    <a href="{{ url_for('book_service') }}">Book Service</a>
+                    <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="desktop-right">
+
+            {% if session.get("user_id") %}
+                <div class="notification-menu">
+
+                    <div class="notification-icon-container">
+
+                        <img
+                            src="{{ url_for('static', filename='images/notification.png') }}"
+                            class="notification-icon"
+                            alt="Notifications"
+                        >
+
+                        {% if unread_count > 0 %}
+                            <span class="notification-count">
+                                {{ unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="notification-dropdown">
+
+                        <div class="notification-dropdown-title">
+                            Notifications
+                        </div>
+
+                        {% if notifications %}
+
+                            {% for notification in notifications %}
+
+                                <a
+                                    href="{{ url_for('read_notification', notification_id=notification.notification_id) }}"
+                                    class="notification-row {% if not notification.is_read %}notification-unread{% endif %}"
+                                >
+
+                                    <span>
+                                        {{ notification.message }}
+                                    </span>
+
+                                    <small>
+                                        {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    </small>
+
+                                </a>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="notification-empty">
+                                No notifications
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+                <div class="user-menu">
+
+                    <div class="user-profile">
+                        <span>{{ session.get("name") }}</span>
+                        <span class="dropdown-arrow">▾</span>
+                    </div>
+
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('settings') }}">Settings</a>
+                        <a href="{{ url_for('logout') }}">Logout</a>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="login-register">
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <span class="nav-or">OR</span>
+                    <a href="{{ url_for('register') }}">Register</a>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="mobile-right">
+
+            {% if session.get("user_id") %}
+
+                <div class="notification-menu">
+
+                    <div class="notification-icon-container">
+
+                        <img src="{{ url_for('static', filename='images/notification.png') }}"
+                            class="notification-icon"
+                            alt="Notifications">
+
+                        {% if unread_count > 0 %}
+                            <span class="notification-count">
+                                {{ unread_count }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="notification-dropdown mobile-notification-dropdown">
+
+                        <div class="notification-dropdown-title">
+                            Notifications
+                        </div>
+
+                        {% if notifications %}
+
+                            {% for notification in notifications %}
+
+                                <a href="{{ url_for('read_notification', notification_id=notification.notification_id) }}"
+                                class="notification-row {% if not notification.is_read %}notification-unread{% endif %}">
+
+                                    <span>
+                                        {{ notification.message }}
+                                    </span>
+
+                                    <small>
+                                        {{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                    </small>
+
+                                </a>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <div class="notification-empty">
+                                No notifications
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="mobile-menu">
+
+                <button class="mobile-menu-btn">
+                    Account ▾
+                </button>
+
+                <div class="mobile-dropdown mobile-dropdown-right">
+
+                    {% if session.get("user_id") %}
+
+                        <a href="{{ url_for('settings') }}">Settings</a>
+                        <a href="{{ url_for('logout') }}">Logout</a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('login') }}">Login</a>
+                        <a href="{{ url_for('register') }}">Register</a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- SETTINGS PAGE -->
+
+    <main class="settings-page">
+
+
+        <!-- ACCOUNT SETTINGS -->
+
+        <div class="settings-box">
+
+            <div class="settings-header">
+                <h2>Account Settings</h2>
+                <p>Manage your personal information and account security.</p>
+            </div>
+
+
+            {% if message %}
+                <div class="message">{{ message }}</div>
+            {% endif %}
+
+
+            <form method="POST">
+
+                <!-- PERSONAL INFORMATION -->
+
+                <div class="settings-section">
+
+                    <h3>Personal Information</h3>
+
+                    <p class="section-description">
+                        Update your personal details below.
+                    </p>
+
+                    <div class="settings-grid">
+
+                        <div class="settings-field">
+                            <label>Full Name</label>
+                            <input type="text" name="name" value="{{ user.name }}" required>
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Email Address</label>
+                            <input type="email" name="email" value="{{ user.email }}" required>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <hr class="settings-divider">
+
+
+                <!-- SECURITY -->
+
+                <div class="settings-section">
+
+                    <h3>Security</h3>
+
+                    <p class="section-description">
+                        Enter your current password if you want to change your password.
+                    </p>
+
+                    <div class="settings-field">
+                        <label>Current Password</label>
+                        <input type="password" name="current_password" placeholder="Enter current password">
+                    </div>
+
+
+                    <div class="settings-grid password-grid">
+
+                        <div class="settings-field">
+                            <label>New Password</label>
+                            <input type="password" name="new_password" placeholder="Enter new password">
+                        </div>
+
+                        <div class="settings-field">
+                            <label>Confirm New Password</label>
+                            <input type="password" name="confirm_password" placeholder="Confirm new password">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="settings-actions">
+                    <a href="{{ url_for('home') }}" class="cancel-btn">Cancel</a>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- MY CARS -->
+
+        <div class="settings-box car-settings-box">
+
+            <div class="settings-header">
+                <h2>My Cars</h2>
+                <p>Add and manage vehicles registered to your account.</p>
+            </div>
+
+
+            <!-- ADD CAR FORM -->
+
+            <form method="POST" action="{{ url_for('add_car') }}">
+
+                <div class="settings-grid">
+
+                    <div class="settings-field">
+                        <label>Car Name / Model</label>
+                        <input type="text" name="car_name" placeholder="e.g. GT86" required>
+                    </div>
+
+                    <div class="settings-field">
+                        <label>Number Plate</label>
+                        <input type="text" name="number_plate" placeholder="e.g. VAB 1234" required>
+                    </div>
+
+                    <div class="settings-field">
+                        <label>Color</label>
+                        <input type="text" name="color" placeholder="e.g. Red" required>
+                    </div>
+
+
+                    <!-- BRAND FROM DATABASE -->
+
+                    <div class="settings-field">
+
+                        <label>Car Brand</label>
+
+                        <select name="brand_id" required>
+
+                            <option value="">Select Brand</option>
+
+                            {% for brand in brands %}
+                                <option value="{{ brand.brand_id }}">{{ brand.brand_name }}</option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CAR TYPE FROM DATABASE -->
+
+                    <div class="settings-field">
+
+                        <label>Car Type</label>
+
+                        <select name="type_id" required>
+
+                            <option value="">Select Car Type</option>
+
+                            {% for type in car_types %}
+                                <option value="{{ type.type_id }}">{{ type.type_name }}</option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DISPLACEMENT FROM DATABASE -->
+
+                    <div class="settings-field">
+
+                        <label>Engine Displacement</label>
+
+                        <select name="displacement_id" required>
+
+                            <option value="">Select Displacement</option>
+
+                            {% for displacement in displacements %}
+                                <option value="{{ displacement.displacement_id }}">{{ displacement.displacement_cc }} </option>
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="settings-actions">
+                    <button type="submit" class="save-btn">Add Car</button>
+                </div>
+
+            </form>
+
+
+            <hr class="settings-divider">
+
+
+            <!-- SAVED CARS -->
+
+            <div class="saved-cars">
+
+                <h3>My Cars</h3>
+
+
+                {% if cars %}
+
+                    {% for car in cars %}
+
+                        <div class="car-card">
+
+                            <!-- ONE ROW -->
+
+                            <div class="car-card-header" onclick="toggleCar(this)">
+
+                                <span class="car-name">
+                                    {{ car.car_name }}
+                                </span>
+
+                                <span class="car-plate">
+                                    {{ car.number_plate }}
+                                </span>
+
+                                <span class="car-arrow">
+                                    ⌄
+                                </span>
+
+                            </div>
+
+
+                            <!-- EXPANDED DETAILS -->
+
+                            <div class="car-details">
+
+                                <div class="car-detail">
+                                    <span>Brand</span>
+                                    <strong>{{ car.brand_name }}</strong>
+                                </div>
+
+                                <div class="car-detail">
+                                    <span>Car Type</span>
+                                    <strong>{{ car.type_name }}</strong>
+                                </div>
+
+                                <div class="car-detail">
+                                    <span>Displacement</span>
+                                    <strong>{{ car.displacement_cc }} cc</strong>
+                                </div>
+
+                                <div class="car-detail">
+                                    <span>Color</span>
+                                    <strong>{{ car.color }}</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+
+                {% else %}
+
+                    <p class="no-cars">
+                        You have not added any cars yet.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- EXPAND CAR DETAILS -->
+
+    <script>
+
+        function toggleCar(header) {
+            const card = header.parentElement;
+            card.classList.toggle("open");
+        }
+
+    </script>
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <div class="footer-left">
+
+            <img src="{{ url_for('static', filename='images/logo1.png') }}"
+                 alt="Haruna Logo"
+                 class="footer-logo">
+
+            <p>
+                Reliable automotive services made simple.
+                Book and manage your vehicle appointments with ease.
+            </p>
+
+        </div>
+
+
+        <div class="footer-links">
+
+            <div class="footer-column">
+
+                <h4>Quick Links</h4>
+
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('home') }}#services">Services</a>
+                <a href="{{ url_for('book_service') }}">Book Service</a>
+                <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <h4>Account</h4>
+
+                {% if session.get("user_id") %}
+
+                    <a href="{{ url_for('settings') }}">Settings</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Register</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="footer-bottom">
+        <p>&copy; 2026 Haruna. All Rights Reserved.</p>
+    </div>
+
+</footer>
+</body>
+
+</html>

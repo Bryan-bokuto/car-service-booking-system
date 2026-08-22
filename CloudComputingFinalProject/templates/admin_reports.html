@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Haruna - Reports</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="{{ url_for('admin_dashboard') }}" class="logo">
+        <img src="{{ url_for('static', filename='images/logo1.png') }}" alt="Haruna Logo">
+    </a>
+
+    <div class="desktop-left">
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    </div>
+
+    <div class="desktop-right">
+
+        <div class="user-menu">
+
+            <div class="user-profile">
+                <span>{{ session.get("name") }}</span>
+                <span class="dropdown-arrow">▾</span>
+            </div>
+
+            <div class="dropdown-menu">
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<main class="reports-page">
+
+    <div class="reports-container">
+
+        <div class="reports-header">
+            <h1>Reports</h1>
+            <p>Overview of booking activity and service performance.</p>
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="report-cards">
+
+            <div class="report-card">
+                <span>Total Bookings</span>
+                <strong>{{ total_bookings }}</strong>
+            </div>
+
+            <div class="report-card">
+                <span>Received</span>
+                <strong>{{ received_bookings }}</strong>
+            </div>
+
+            <div class="report-card">
+                <span>Completed</span>
+                <strong>{{ completed_bookings }}</strong>
+            </div>
+
+            <div class="report-card">
+                <span>Cancelled</span>
+                <strong>{{ cancelled_bookings }}</strong>
+            </div>
+
+            <div class="report-card revenue-card">
+                <span>Estimated Revenue</span>
+                <strong>RM {{ "%.2f"|format(total_revenue) }}</strong>
+            </div>
+
+        </div>
+
+
+        <!-- SERVICE REPORT -->
+
+        <div class="report-section">
+
+            <h2>Most Booked Services</h2>
+
+            <div class="report-table">
+
+                <div class="report-table-header">
+                    <span>Service</span>
+                    <span>Bookings</span>
+                </div>
+
+                {% if service_report %}
+
+                    {% for service in service_report %}
+
+                        <div class="report-table-row">
+                            <span>{{ service.service_name }}</span>
+                            <strong>{{ service.booking_count }}</strong>
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="report-empty">
+                        No service booking data available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT BOOKINGS -->
+
+        <div class="report-section">
+
+            <h2>Recent Bookings</h2>
+
+            <div class="recent-bookings-table">
+
+                <div class="recent-booking-header">
+                    <span>Customer</span>
+                    <span>Car</span>
+                    <span>Date</span>
+                    <span>Status</span>
+                    <span>Total</span>
+                </div>
+
+                {% for booking in recent_bookings %}
+
+                    <div class="recent-booking-row">
+
+                        <span>{{ booking.customer_name }}</span>
+
+                        <span>
+                            {{ booking.car_name }} - {{ booking.number_plate }}
+                        </span>
+
+                        <span>
+                            {{ booking.appointment_date.strftime('%d %b %Y') }}
+                        </span>
+
+                        <span class="status-{{ booking.status|lower }}">
+                            {{ booking.status }}
+                        </span>
+
+                        <strong>
+                            RM {{ "%.2f"|format(booking.total_price) }}
+                        </strong>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+
+</html>
